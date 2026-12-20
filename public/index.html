@@ -40,7 +40,8 @@ label{display:block;font-size:13px;color:var(--mu);margin:12px 0 3px}input,texta
 <section id="services"><h2>Services</h2><p class="sub">Choose what fits your event.</p><div class="g" id="sv"></div>
 <div class="chips"><span class="chip">Weddings</span><span class="chip">Bar Mitzvahs</span><span class="chip">Chabad House events</span><span class="chip">Hachnassas Sefer Torah</span></div></section>
 
-<section id="gallery"><h2>Gallery</h2><p class="sub">Photos and videos from recent events.</p><div class="gal" id="gl"><div class="e">Loading…</div></div></section>
+<section id="gallery"><h2>Gallery</h2><p class="sub">Photos and videos from recent events.</p><div class="gal" id="gl"><div class="e">Loading…</div></div>
+<div id="igw" style="display:none"><h3 style="margin:28px 0 6px">Latest from Instagram</h3><div class="gal" id="ig"></div><p><a id="igl" href="#" target="_blank" rel="noopener"></a></p></div></section>
 
 <section id="contact"><h2>Contact</h2><p class="sub">Let's talk about your event.</p>
 <div style="font-size:28px;font-weight:700;margin:0 0 16px"><a href="tel:+13478525921" style="color:var(--tx);text-decoration:none">347-852-5921</a></div>
@@ -67,10 +68,16 @@ fetch("/api/site?a=public").then(r=>r.json()).then(d=>{
   return m.type==="video"
    ?"<div class='t' data-v='"+U(m.url,"f_mp4,vc_h264,q_auto").replace(/\.\w+$/,".mp4")+"'><img loading='lazy' alt='Event video'"+f+" src='"+U(m.url,"so_1,f_jpg,w_900,h_900,c_limit").replace(/\.\w+$/,".jpg")+"'><span class='pl'>▶</span></div>"
    :"<div class='t' data-big='"+U(m.url,"f_auto,q_auto,w_1800,c_limit")+"'><img loading='lazy' alt='Event photo'"+f+" src='"+U(m.url,"f_auto,q_auto,w_900,h_900,c_limit")+"'></div>"}).join("")||"<div class='e'>Photos and videos coming soon.</div>";
+
+ if(d.igFeed)fetch(d.igFeed).then(r=>r.json()).then(f=>{const P=(f.posts||[]).slice(0,12);if(!P.length)return;
+  $("ig").innerHTML=P.map(p=>{const z=p.sizes||{},th=((z.medium||z.small||z.large||{}).mediaUrl)||p.mediaUrl,vid=p.mediaType==="VIDEO",big=((z.large||z.full||{}).mediaUrl)||p.mediaUrl;
+   return"<div class='t' data-"+(vid?"v":"big")+"='"+esc(vid?p.mediaUrl:big)+"'><img loading='lazy' alt='Instagram post' src='"+esc(th)+"'>"+(vid?"<span class='pl'>▶</span>":"")+"</div>"}).join("");
+  $("igl").href="https://www.instagram.com/"+encodeURIComponent(f.username||"");$("igl").textContent="Follow @"+(f.username||"")+" on Instagram";$("igw").style.display="block"}).catch(()=>{});
  $("rl").innerHTML=(d.reviews||[]).map(v=>"<div class='c rv'><div class='st'>"+stars(v.rating)+"</div><p style='color:var(--tx);white-space:pre-wrap'>"+esc(v.text)+"</p><small>— "+esc(v.name)+"</small></div>").join("")||"<div class='e'>Be the first to leave a review.</div>";
 }).catch(()=>{$("gl").innerHTML="<div class='e'>Couldn't load the gallery.</div>"});
 $("gl").onclick=e=>{const t=e.target.closest(".t");if(!t)return;
  $("lc").innerHTML=t.dataset.v?"<video controls autoplay playsinline src='"+t.dataset.v+"'></video>":"<img alt='' src='"+t.dataset.big+"'>";$("lb").classList.add("o")};
+$("ig").onclick=$("gl").onclick;
 $("lb").onclick=e=>{if(e.target.tagName==="VIDEO")return;$("lb").classList.remove("o");$("lc").innerHTML=""};
 $("rb").onclick=async()=>{const b=$("rb");b.disabled=true;$("rm").textContent="";
  try{const r=await fetch("/api/site?a=review",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:$("rn").value,rating:$("rs").value,text:$("rt").value,website:$("rw").value})});
