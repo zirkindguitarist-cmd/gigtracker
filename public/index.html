@@ -71,6 +71,7 @@ fetch("/api/site?a=public").then(r=>r.json()).then(d=>{
   $("igl").href="https://www.instagram.com/"+encodeURIComponent(f.username||"");$("igl").textContent="Follow @"+(f.username||"")+" on Instagram";$("gallery").style.display="block";$("navg").style.display=""}).catch(()=>{});
  $("rl").innerHTML=(d.reviews||[]).map(v=>"<div class='c rv'><div class='st'>"+stars(v.rating)+"</div><p style='color:var(--tx);white-space:pre-wrap'>"+esc(v.text)+"</p><small>— "+esc(v.name)+"</small></div>").join("")||"<div class='e'>Be the first to leave a review.</div>";
 }).catch(()=>{});
+{const nm=new URLSearchParams(location.search).get("name");if(nm)$("rn").value=nm.slice(0,60)}
 $("ig").onclick=e=>{const t=e.target.closest(".t");if(!t)return;if(t.dataset.pl){window.open(t.dataset.pl,"_blank","noopener");return}
  $("lc").innerHTML=t.dataset.v?"<video controls autoplay playsinline src='"+t.dataset.v+"'></video>":"<img alt='' src='"+t.dataset.big+"'>";$("lb").classList.add("o")};
 $("lb").onclick=e=>{if(e.target.tagName==="VIDEO")return;$("lb").classList.remove("o");$("lc").innerHTML=""};

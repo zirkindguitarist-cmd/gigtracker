@@ -10,6 +10,7 @@ RC.full=g=>{const f=+g.fee||0,d=+g.deposit||0;return !!(g.paid||(f&&f-d<=0))};
 RC.canReceipt=g=>RC.full(g)||(+g.deposit||0)>0;
 RC.msgConfirm=g=>"Hi "+RC.first(g)+", your event has been confirmed: "+(g.type||"event")+" on "+RC.fmtD(g.date)+(g.start?" at "+RC.t12(g.start):"")+(g.venue?" at "+g.venue:"")+". Thank you! Questions? Call or text "+RC.PHONE+". - Yitschok Zirkind";
 RC.msgPaid=g=>{const f=+g.fee||0,d=+g.deposit||0,full=RC.full(g);return "Hi "+RC.first(g)+", your "+(full?"payment":"deposit")+" of "+RC.money(full?f:d)+" for the "+(g.type||"event")+" on "+RC.fmtD(g.date)+" has been received."+(full?"":" Balance due: "+RC.money(f-d)+".")+" Thank you! - Yitschok Zirkind"};
+RC.msgReview=(g,url)=>"Hi "+RC.first(g)+", thank you for having me play at your "+(g.type||"event")+"! If you enjoyed the music, I would really appreciate a quick review: "+url+" - Yitschok Zirkind";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 RC.buttons=(g,o)=>{const e=encodeURIComponent,ph=RC.e164(g.phone),st="display:block;text-align:center;text-decoration:none;color:#fff;border:0;border-radius:10px;padding:13px;margin-top:8px;font:inherit;font-weight:600;width:100%;box-sizing:border-box;cursor:pointer";let h="";
  if(o.pdf)h+='<button id="rcpdf" style="'+st+';background:#1f9d55">'+o.pdf+'</button>';
