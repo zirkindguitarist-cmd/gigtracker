@@ -71,11 +71,11 @@ fetch("/api/site?a=public").then(r=>r.json()).then(d=>{
 
  if(d.igFeed)fetch(d.igFeed).then(r=>r.json()).then(f=>{const P=(f.posts||[]).slice(0,12);if(!P.length)return;
   $("ig").innerHTML=P.map(p=>{const z=p.sizes||{},th=((z.medium||z.small||z.large||{}).mediaUrl)||p.mediaUrl,vid=p.mediaType==="VIDEO",big=((z.large||z.full||{}).mediaUrl)||p.mediaUrl;
-   return"<div class='t' data-"+(vid?"v":"big")+"='"+esc(vid?p.mediaUrl:big)+"'><img loading='lazy' alt='Instagram post' src='"+esc(th)+"'>"+(vid?"<span class='pl'>▶</span>":"")+"</div>"}).join("");
+   const noVid=vid&&!p.mediaUrl;return"<div class='t' "+(noVid?"data-pl":"data-"+(vid?"v":"big"))+"='"+esc(noVid?(p.permalink||""):(vid?p.mediaUrl:big))+"'><img loading='lazy' alt='Instagram post' src='"+esc(th)+"'>"+(vid?"<span class='pl'>▶</span>":"")+"</div>"}).join("");
   $("igl").href="https://www.instagram.com/"+encodeURIComponent(f.username||"");$("igl").textContent="Follow @"+(f.username||"")+" on Instagram";$("igw").style.display="block"}).catch(()=>{});
  $("rl").innerHTML=(d.reviews||[]).map(v=>"<div class='c rv'><div class='st'>"+stars(v.rating)+"</div><p style='color:var(--tx);white-space:pre-wrap'>"+esc(v.text)+"</p><small>— "+esc(v.name)+"</small></div>").join("")||"<div class='e'>Be the first to leave a review.</div>";
 }).catch(()=>{$("gl").innerHTML="<div class='e'>Couldn't load the gallery.</div>"});
-$("gl").onclick=e=>{const t=e.target.closest(".t");if(!t)return;
+$("gl").onclick=e=>{const t=e.target.closest(".t");if(!t)return;if(t.dataset.pl){window.open(t.dataset.pl,"_blank","noopener");return}
  $("lc").innerHTML=t.dataset.v?"<video controls autoplay playsinline src='"+t.dataset.v+"'></video>":"<img alt='' src='"+t.dataset.big+"'>";$("lb").classList.add("o")};
 $("ig").onclick=$("gl").onclick;
 $("lb").onclick=e=>{if(e.target.tagName==="VIDEO")return;$("lb").classList.remove("o");$("lc").innerHTML=""};
